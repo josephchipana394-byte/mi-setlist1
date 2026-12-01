@@ -1,0 +1,1 @@
+export const mensaje="Modulos ESM funcionando";
