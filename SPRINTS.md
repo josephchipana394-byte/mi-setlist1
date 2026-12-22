@@ -73,3 +73,6 @@ Para la implementación (no va en los criterios)
 La comparación debe hacerse por el identificador de la canción, no por el título, porque dos canciones distintas pueden compartir título.
 El mensaje de "ya agregada" debe ser claramente distinto del de confirmación, por ejemplo con otro texto y otro color, para que el usuario no los confunda.
 Esta verificación tiene que ocurrir antes de modificar la playlist, así el estado nunca llega a guardar el duplicado.
+
+## SPRINT V2 CODE REVIEW
+**Menor — state.js:385: El ID solo usa crypto.randomUUID()** si está disponible; si no, recurre a Date.now() y Math.random(). Si el contrato exige IDs generados con crypto.randomUUID() en todos los casos, este fallback no lo cumple y puede producir colisiones.
