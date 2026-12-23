@@ -1,3 +1,11 @@
+/**
+ * Persistencia de Mi Setlist mediante localStorage.
+ *
+ * HU-08: carga, valida y guarda playlists, canciones, selección y tema.
+ * También devuelve avisos cuando los datos están dañados o el navegador
+ * impide utilizar el almacenamiento.
+ */
+
 const STORAGE_KEY = "mi-setlist-data";
 const STORAGE_VERSION = 1;
 
@@ -7,10 +15,12 @@ function isRecord(value) {
         && !Array.isArray(value);
 }
 
+// HU-08: valida que los campos opcionales de la estructura sean compatibles.
 function isNullableString(value) {
     return value === null || typeof value === "string";
 }
 
+// HU-08: valida una canción antes de volver a incorporarla al estado.
 function isValidSong(song) {
     return isRecord(song)
         && (song.trackId === null || Number.isInteger(song.trackId))
@@ -30,6 +40,7 @@ function isValidSong(song) {
         && !Number.isNaN(Date.parse(song.addedAt));
 }
 
+// HU-08: valida una playlist y todas sus canciones almacenadas.
 function isValidPlaylist(playlist) {
     return isRecord(playlist)
         && typeof playlist.id === "string"
@@ -39,6 +50,7 @@ function isValidPlaylist(playlist) {
         && ["newest", "oldest", "title"].includes(playlist.sortBy);
 }
 
+// HU-08: valida la versión y estructura completa del documento persistido.
 function isValidStoredData(data) {
     return isRecord(data)
         && data.version === STORAGE_VERSION
@@ -51,6 +63,7 @@ function isValidStoredData(data) {
         );
 }
 
+// HU-08: genera el estado inicial seguro ante ausencia o daño de datos.
 function emptyLoadResult(warning = "") {
     return {
         playlists: [],
@@ -60,6 +73,7 @@ function emptyLoadResult(warning = "") {
     };
 }
 
+// HU-08: elimina datos corruptos y informa al usuario sin romper el arranque.
 function discardInvalidData() {
     try {
         localStorage.removeItem(STORAGE_KEY);
@@ -73,6 +87,7 @@ function discardInvalidData() {
     }
 }
 
+// HU-08: carga datos válidos y convierte las fechas guardadas a objetos Date.
 export function loadAppData() {
     let serializedData;
 
@@ -122,6 +137,7 @@ export function loadAppData() {
     };
 }
 
+// HU-08/HU-10: guarda listas, selección y tema, informando fallos de escritura.
 export function saveAppData(playlists, selectedPlaylistId, theme) {
     const data = {
         version: STORAGE_VERSION,

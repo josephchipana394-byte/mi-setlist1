@@ -1,3 +1,15 @@
+/**
+ * Estado central de la aplicación y operaciones CRUD inmutables.
+ *
+ * Cada cambio reemplaza el estado completo mediante objetos nuevos, sin
+ * mutar directamente las listas guardadas. Las funciones pertenecen a:
+ * - HU-01: búsqueda y sus estados.
+ * - HU-02/HU-03/HU-04/HU-05/HU-06: playlists y canciones.
+ * - HU-09: reproducción de vistas previas.
+ * - HU-10: tema claro/oscuro.
+ * - HU-08: advertencias relacionadas con la persistencia.
+ */
+
 export let state = {
     playlists: [],
     theme: "light",
@@ -33,6 +45,7 @@ export function initializeAppData(data) {
     };
 }
 
+// HU-10: valida y aplica el tema solicitado por el usuario.
 export function setTheme(theme) {
     if (theme !== "light" && theme !== "dark") {
         return false;
@@ -46,6 +59,7 @@ export function setTheme(theme) {
     return true;
 }
 
+// HU-08: registra un aviso si localStorage falla o contiene datos dañados.
 export function setStorageWarning(warning) {
     state = {
         ...state,
@@ -53,6 +67,7 @@ export function setStorageWarning(warning) {
     };
 }
 
+// HU-09: mantiene playlist, canción, estado y progreso de la vista previa activa.
 export function updatePreviewPlayback(
     playlistId,
     songIndex,
@@ -117,6 +132,7 @@ export function updatePreviewPlayback(
     return true;
 }
 
+// HU-09: actualiza el tiempo reproducido para mostrar el contador y progreso.
 export function updatePreviewProgress(currentTime, duration) {
     if (
         !Number.isFinite(currentTime)
@@ -139,6 +155,7 @@ export function updatePreviewProgress(currentTime, duration) {
     return true;
 }
 
+// HU-01: inicia una búsqueda y genera un identificador para evitar respuestas antiguas.
 export function startSearch(query) {
     const cleanQuery = query.trim();
     const requestId = state.search.requestId + 1;
@@ -171,6 +188,7 @@ export function startSearch(query) {
     return requestId;
 }
 
+// HU-01: completa la búsqueda solo si pertenece a la solicitud más reciente.
 export function completeSearch(requestId, results) {
     if (requestId !== state.search.requestId) {
         return false;
@@ -189,6 +207,7 @@ export function completeSearch(requestId, results) {
     return true;
 }
 
+// HU-01: presenta el error de la solicitud más reciente sin usar respuestas anteriores.
 export function failSearch(requestId, message) {
     if (requestId !== state.search.requestId) {
         return false;
@@ -207,6 +226,7 @@ export function failSearch(requestId, message) {
     return true;
 }
 
+// HU-03: compara canciones por identificador o, como alternativa, por título y artista.
 function isSameSong(firstSong, secondSong) {
     if (firstSong.trackId !== null && secondSong.trackId !== null) {
         return firstSong.trackId === secondSong.trackId;
@@ -220,6 +240,7 @@ function isSameSong(firstSong, secondSong) {
     return firstTitle === secondTitle && firstArtist === secondArtist;
 }
 
+// HU-03: agrega una canción sin repetirla dentro de la playlist elegida.
 export function addSongToPlaylist(playlistId, song) {
     if (state.playlists.length === 0) {
         state = {
@@ -275,6 +296,7 @@ export function addSongToPlaylist(playlistId, song) {
     return "added";
 }
 
+// HU-04: selecciona la playlist cuyo contenido se debe mostrar.
 export function selectPlaylist(playlistId) {
     const playlistExists = state.playlists.some(
         (playlist) => playlist.id === playlistId
@@ -299,6 +321,7 @@ export function selectPlaylist(playlistId) {
     return true;
 }
 
+// HU-04: guarda la opción de orden elegida para una playlist.
 export function setPlaylistSortOrder(playlistId, sortBy) {
     const validSortOrders = ["newest", "oldest", "title"];
 
@@ -338,6 +361,7 @@ export function setPlaylistSortOrder(playlistId, sortBy) {
     return true;
 }
 
+// HU-05: abre el modal de confirmación para quitar una canción.
 export function requestRemoveSong(playlistId, songIndex) {
     const playlist = state.playlists.find(
         (item) => item.id === playlistId
@@ -366,6 +390,7 @@ export function requestRemoveSong(playlistId, songIndex) {
     return true;
 }
 
+// HU-05: abre el modal de confirmación para eliminar una playlist completa.
 export function requestRemovePlaylist(playlistId) {
     const playlist = state.playlists.find(
         (item) => item.id === playlistId
@@ -387,6 +412,7 @@ export function requestRemovePlaylist(playlistId) {
     return true;
 }
 
+// HU-05: cancela la eliminación sin modificar playlists ni canciones.
 export function cancelRemoval() {
     state = {
         ...state,
@@ -394,6 +420,7 @@ export function cancelRemoval() {
     };
 }
 
+// HU-05: aplica la eliminación confirmada y mantiene las demás entidades intactas.
 export function confirmRemoval() {
     const confirmation = state.confirmation;
 
@@ -466,6 +493,7 @@ export function confirmRemoval() {
     return false;
 }
 
+// HU-02: crea una playlist con nombre único y una lista vacía.
 export function createPlaylist(name) {
     const cleanName = name.trim();
 

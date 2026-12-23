@@ -1,3 +1,20 @@
+/**
+ * Conexión con iTunes Search API.
+ *
+ * Relación con historias de usuario:
+ * - HU-01: obtiene los resultados y normaliza datos incompletos de la búsqueda.
+ * - HU-03/HU-06/HU-07: conserva los datos necesarios para agregar, medir y
+ *   calcular estadísticas de las canciones.
+ */
+
+/**
+ * Convierte una pista recibida desde iTunes a la estructura utilizada por el
+ * estado de la aplicación. Los valores ausentes se sustituyen por valores
+ * seguros para que la interfaz no falle al presentar metadatos incompletos.
+ *
+ * @param {object} track - Objeto de pista devuelto por iTunes.
+ * @returns {object} Canción normalizada y lista para mostrarse o guardarse.
+ */
 function normalizeSong(track) {
     return {
         trackId: Number.isInteger(track.trackId) ? track.trackId : null,
@@ -22,6 +39,15 @@ function normalizeSong(track) {
     };
 }
 
+/**
+ * Busca canciones por artista o título.
+ * Pertenece principalmente a HU-01 y proporciona los datos base de HU-03.
+ *
+ * @param {string} query - Texto escrito por el usuario.
+ * @returns {Promise<object[]>} Lista de canciones normalizadas.
+ * @throws {Error} Cuando no hay conexión, iTunes rechaza la solicitud, el
+ * servidor responde con otro estado o la respuesta no tiene el formato esperado.
+ */
 export async function searchSongs(query) {
     const url = new URL("https://itunes.apple.com/search");
     url.searchParams.set("term", query);

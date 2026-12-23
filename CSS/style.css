@@ -1,3 +1,4 @@
+/* HU-10: variables visuales compartidas por el tema claro. */
 :root {
     color-scheme: light;
     --page: #f5f7fb;
@@ -19,6 +20,7 @@
     --shadow: 0 1.25rem 3rem rgb(23 32 51 / 14%);
 }
 
+/* HU-10: reemplazo automático de variables para el tema oscuro. */
 :root[data-theme="dark"] {
     color-scheme: dark;
     --page: #0d1422;
@@ -40,6 +42,7 @@
     --shadow: 0 1.25rem 3rem rgb(0 0 0 / 42%);
 }
 
+/* Base: reseteo sencillo y estilos generales de toda la aplicación. */
 * {
     box-sizing: border-box;
 }
@@ -84,6 +87,7 @@ button:not(:disabled):active {
     transform: translateY(1px);
 }
 
+/* HU-02 a HU-10: estructura principal, encabezado y cambio de tema. */
 .app-shell {
     display: grid;
     grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.9fr);
@@ -189,6 +193,7 @@ button:not(:disabled):active {
     line-height: 1.5;
 }
 
+/* HU-01 a HU-03: tarjetas, formularios y resultados de búsqueda. */
 .search-section,
 .playlist-form,
 .statistics-panel {
@@ -354,6 +359,7 @@ button:focus-visible {
     color: var(--text-muted);
 }
 
+/* HU-02/HU-03/HU-04: estilos de resultados y selección de playlists. */
 .song-list,
 .playlist-list,
 .playlist-detail-songs {
@@ -466,6 +472,7 @@ button:focus-visible {
     min-width: 0;
 }
 
+/* HU-04/HU-06: presentación de playlists, duración y canciones internas. */
 .playlist-list {
     gap: 0.85rem;
 }
@@ -705,6 +712,7 @@ button:focus-visible {
     font-weight: 650;
 }
 
+/* HU-07: estilos del resumen general de estadísticas. */
 .statistics-panel .section-title {
     margin-top: 0;
 }
@@ -746,6 +754,7 @@ button:focus-visible {
     margin-bottom: 0;
 }
 
+/* HU-05: ventana accesible de confirmación para eliminar elementos. */
 .confirmation-modal {
     position: fixed;
     inset: 50% auto auto 50%;
@@ -805,6 +814,7 @@ button:focus-visible {
     color: var(--brand);
 }
 
+/* Adaptación responsiva de las columnas y controles. */
 @media (max-width: 58rem) {
     .app-shell {
         grid-template-columns: minmax(0, 1fr);
@@ -821,6 +831,7 @@ button:focus-visible {
     }
 }
 
+/* Ajustes para dispositivos móviles. */
 @media (max-width: 34rem) {
     body {
         min-width: 0;
@@ -922,6 +933,7 @@ button:focus-visible {
     }
 }
 
+/* Respeta la preferencia del usuario para reducir animaciones. */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

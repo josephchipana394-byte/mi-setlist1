@@ -1,3 +1,19 @@
+/**
+ * Capa de presentación de Mi Setlist.
+ *
+ * Todas las vistas se crean con elementos DOM, sin manipular HTML como texto.
+ * Esta capa traduce el estado central en mensajes, formularios, listas,
+ * estadísticas y controles accesibles.
+ *
+ * Relación principal:
+ * - HU-01: búsqueda y estados de carga, error y resultados.
+ * - HU-02/HU-03/HU-04: creación, selección y orden de playlists.
+ * - HU-05: modal de confirmación.
+ * - HU-06/HU-07: duraciones y estadísticas.
+ * - HU-09: controles y progreso de vistas previas.
+ * - HU-10: botón y aplicación visual del tema.
+ */
+
 function createElement(tagName, className = "", text = "") {
     const element = document.createElement(tagName);
 
@@ -9,6 +25,7 @@ function createElement(tagName, className = "", text = "") {
     return element;
 }
 
+// HU-05: construye el diálogo accesible para confirmar o cancelar una eliminación.
 function renderConfirmation(confirmation) {
     if (!confirmation) {
         return null;
@@ -58,6 +75,7 @@ function renderConfirmation(confirmation) {
     return dialog;
 }
 
+// HU-01/HU-03: representa el formulario y resultados disponibles para agregar.
 function renderSearch(search, playlists) {
     const section = createElement("section", "search-section");
     section.append(createElement("h2", "section-title", "Buscar canciones"));
@@ -175,6 +193,7 @@ function renderSearch(search, playlists) {
     return section;
 }
 
+// HU-04: convierte la fecha guardada en un instante de ordenación.
 function getAddedAtTime(song) {
     const timestamp = song.addedAt instanceof Date
         ? song.addedAt.getTime()
@@ -183,6 +202,7 @@ function getAddedAtTime(song) {
     return Number.isFinite(timestamp) ? timestamp : 0;
 }
 
+// HU-04: devuelve una copia ordenada según la preferencia de la playlist.
 function getSortedSongs(playlist) {
     const songs = [...playlist.songs];
 
@@ -204,6 +224,7 @@ function getSortedSongs(playlist) {
     });
 }
 
+// HU-04: presenta una duración individual en formato minutos:segundos.
 function formatDuration(milliseconds) {
     if (!Number.isFinite(milliseconds) || milliseconds < 0) {
         return "Duración no disponible";
@@ -216,6 +237,7 @@ function formatDuration(milliseconds) {
     return `${minutes}:${seconds}`;
 }
 
+// HU-06: calcula y presenta la duración total de una playlist.
 function formatPlaylistDuration(playlist) {
     const summary = playlist.songs.reduce(
         (total, song) => {
@@ -252,6 +274,7 @@ function formatPlaylistDuration(playlist) {
     return `${formattedDuration} (parcial: ${summary.missingCount} ${songWord} sin duración)`;
 }
 
+// HU-03/HU-04: identifica una canción conservando compatibilidad con datos antiguos.
 function isSameRenderSong(firstSong, secondSong) {
     if (firstSong.trackId !== null && secondSong.trackId !== null) {
         return firstSong.trackId === secondSong.trackId;
@@ -263,6 +286,7 @@ function isSameRenderSong(firstSong, secondSong) {
         === secondSong.artistName.trim().toLowerCase();
 }
 
+// HU-04/HU-05/HU-09: representa el contenido completo y controles de una playlist.
 function renderPlaylistDetails(playlist, previewPlayback) {
     const detail = createElement("div", "playlist-detail");
 
@@ -420,6 +444,7 @@ function renderPlaylistDetails(playlist, previewPlayback) {
     return detail;
 }
 
+// HU-07: encuentra el género o artista más frecuente sin inventar datos.
 function getMostFrequentValue(songs, field) {
     const frequencies = new Map();
 
@@ -453,6 +478,7 @@ function getMostFrequentValue(songs, field) {
     return rankedValues[0]?.name ?? "—";
 }
 
+// HU-07: obtiene las tres cifras derivadas de todas las playlists.
 function getMusicStatistics(playlists) {
     const songs = playlists.flatMap((playlist) => playlist.songs);
 
@@ -463,6 +489,7 @@ function getMusicStatistics(playlists) {
     };
 }
 
+// HU-07: genera el panel visible con total, género y artista.
 function renderStatistics(statistics) {
     const section = createElement("section", "statistics-panel");
     section.setAttribute("aria-labelledby", "statistics-heading");
@@ -495,6 +522,7 @@ function renderStatistics(statistics) {
     return section;
 }
 
+// HU-10: crea el botón que informa el próximo tema disponible.
 function renderThemeToggle(theme) {
     const nextTheme = theme === "light" ? "dark" : "light";
     const themeLabel = nextTheme === "dark" ? "oscuro" : "claro";
@@ -510,6 +538,7 @@ function renderThemeToggle(theme) {
     return button;
 }
 
+// Render principal: ensambla header, avisos, búsqueda, playlists y estadísticas.
 export function renderApp(root, state) {
     document.documentElement.dataset.theme = state.theme;
 

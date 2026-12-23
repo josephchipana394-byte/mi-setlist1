@@ -225,6 +225,33 @@ Despues dame el codigo en porciones pequeñas, explicando que hace cada porcion 
 corrupto, playlist vacia, busqueda sin resultados, nombres duplicados o con espacios, y recarga tras eliminar
 Formato: pasos + resultado esperado.
 
+## prompt 14
+iniciemos con dos historias de usuario propuestas por mi persona la historia de usuario hu-09. De la misma forma, usa el mismo contexto, 
+modo y restricciones, pero con la siguiente tarea:
+
+## HU-09: Escuchar una vista previa de las canciones de mi playlist
+
+Como usuario, quiero escuchar una vista previa de las canciones que agregué a mis playlists, para recordar cómo suenan y decidir qué dejar en cada lista.
+
+Cada canción dentro de una playlist muestra un botón de reproducir junto a su carátula, título, artista y duración.
+Al pulsar reproducir, escucho la vista previa breve que ofrece iTunes (un fragmento de unos 30 segundos, no la canción completa), y el botón cambia a pausa; si lo pulso de nuevo, la reproducción se detiene.
+Solo suena una canción a la vez: si reproduzco otra, la anterior se detiene y su botón vuelve a mostrar reproducir. La canción que suena se ve resaltada.
+Si una canción no tiene vista previa disponible o no puede reproducirse, veo un aviso claro como "Vista previa no disponible", y el resto de las canciones sigue funcionando con normalidad.
+Cuando la vista previa termina, el botón vuelve a mostrar reproducir y el resalte desaparece.
+
+## prompt 15
+
+validado ahora continuemos con la HU-10 usa el mismo contexto, modo y restricciones, pero con la siguiente tarea:
+
+## HU-10: Cambiar entre modo claro y modo oscuro
+
+Como usuario, quiero alternar entre un modo claro y un modo oscuro, para usar la aplicación con comodidad según la luz de mi entorno.
+
+- Veo un botón siempre visible en la parte superior de la aplicación para cambiar de modo.
+- El botón muestra con un ícono o un texto cuál es el modo actual, o a cuál voy a cambiar, para no confundirme.
+- Al pulsarlo, toda la aplicación cambia a la vez (fondo, textos, tarjetas de playlists, formularios, avisos y ventana de confirmación), con colores que se leen bien en ambos modos.
+- El cambio se ve fluido, con una transición suave y sin destellos.
+- Al recargar la página, la aplicación conserva el modo que elegí.
 
 
 

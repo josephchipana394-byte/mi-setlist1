@@ -21,8 +21,23 @@ import { searchSongs } from "./api.js";
 import { renderApp } from "./ui.js";
 import { loadAppData,saveAppData } from "./storage.js";
 
-
-
+/**
+ * Controlador principal de la aplicación.
+ *
+ * Conecta el estado central con la interfaz, la API de iTunes, el reproductor
+ * HTMLAudioElement y localStorage. Los eventos se traducen en acciones del
+ * estado y posteriormente ejecutan render().
+ *
+ * HU-01: búsqueda.
+ * HU-02: creación de playlists.
+ * HU-03: incorporación de canciones.
+ * HU-04/HU-06: selección y orden de contenido.
+ * HU-05: confirmación de eliminaciones.
+ * HU-07: las estadísticas se calculan al renderizar.
+ * HU-08: persistencia de cambios.
+ * HU-09: reproducción de vistas previas.
+ * HU-10: cambio y persistencia del tema.
+ */
 
 const appRoot = document.querySelector("#app");
 
@@ -34,6 +49,7 @@ let previewAudio = null;
 let activePreview = null;
 let previewRequestId = 0;
 
+// Re-renderiza toda la interfaz y abre el diálogo modal cuando corresponde.
 function render() {
     renderApp(appRoot, state);
 
@@ -54,6 +70,7 @@ function render() {
     }
 }
 
+// HU-09: detiene y limpia la vista previa actualmente activa.
 function stopPreview() {
     previewRequestId += 1;
 
@@ -66,6 +83,7 @@ function stopPreview() {
     updatePreviewPlayback(null, null, "idle");
 }
 
+// HU-09: evita que el audio reproduzca una canción eliminada o desactualizada.
 function syncPreviewAfterRemoval(confirmation) {
     if (!confirmation || !activePreview) {
         return;
@@ -104,6 +122,7 @@ function syncPreviewAfterRemoval(confirmation) {
     }
 }
 
+// HU-09: muestra el estado disponible/no disponible sin afectar otras canciones.
 function setPreviewUnavailable(playlistId, songIndex) {
     stopPreview();
     updatePreviewPlayback(
@@ -115,6 +134,7 @@ function setPreviewUnavailable(playlistId, songIndex) {
     render();
 }
 
+// HU-09: reproduce, pausa o reanuda una vista previa y garantiza una sola activa.
 async function togglePreview(playlistId, songIndex) {
     const playlist = state.playlists.find(
         (item) => item.id === playlistId
@@ -230,6 +250,7 @@ async function togglePreview(playlistId, songIndex) {
     render();
 }
 
+// HU-08: persiste el estado modificable y conserva cualquier aviso del navegador.
 function persistCurrentData() {
     const warning = saveAppData(
         state.playlists,
@@ -244,6 +265,7 @@ initializeAppData(loadAppData());
 
 render();
 
+// HU-01/HU-02: gestiona el envío de búsqueda y creación de playlists.
 appRoot.addEventListener("submit", async (event) => {
     if (event.target.id === "search-form") {
         event.preventDefault();
@@ -292,6 +314,7 @@ appRoot.addEventListener("submit", async (event) => {
     appRoot.querySelector("#playlist-name").focus();
 });
 
+// HU-10/HU-03: gestiona el tema y la incorporación de canciones.
 appRoot.addEventListener("click", (event) => {
     const themeButton = event.target.closest('[data-action="toggle-theme"]');
 
@@ -329,6 +352,7 @@ appRoot.addEventListener("click", (event) => {
     }
 });
 
+// HU-04/HU-09: selecciona una playlist y detiene vistas previas ajenas.
 appRoot.addEventListener("click", (event) => {
     const button = event.target.closest('[data-action="select-playlist"]');
 
@@ -349,6 +373,7 @@ appRoot.addEventListener("click", (event) => {
     render();
 });
 
+// HU-04/HU-08: cambia y persiste el orden visible de la playlist.
 appRoot.addEventListener("change", (event) => {
     const select = event.target.closest('[data-action="sort-playlist"]');
 
@@ -369,6 +394,7 @@ appRoot.addEventListener("change", (event) => {
     render();
 });
 
+// HU-05: solicita confirmación antes de quitar canciones o playlists.
 appRoot.addEventListener("click", (event) => {
     const removeSongButton = event.target.closest('[data-action="remove-song"]');
 
@@ -391,6 +417,7 @@ appRoot.addEventListener("click", (event) => {
     }
 });
 
+// HU-05/HU-08/HU-09: confirma o cancela eliminaciones y sincroniza persistencia/audio.
 appRoot.addEventListener("click", (event) => {
     const cancelButton = event.target.closest('[data-action="cancel-removal"]');
 
@@ -419,6 +446,7 @@ appRoot.addEventListener("click", (event) => {
     }
 });
 
+// HU-09: recibe la acción de reproducir o pausar una vista previa.
 appRoot.addEventListener("click", (event) => {
     const button = event.target.closest('[data-action="toggle-preview"]');
 
