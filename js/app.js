@@ -726,6 +726,62 @@ function syncPreviewAfterRemoval(confirmation) {
     }
 }
 
+// HU-12: conserva la cola de YouTube al quitar otra canción de su playlist.
+function syncYouTubeAfterRemoval(confirmation) {
+    const playback = state.youtubePlayback;
+
+    if (
+        !confirmation
+        || playback.status === "idle"
+        || playback.playlistId !== confirmation.playlistId
+    ) {
+        return;
+    }
+
+    if (confirmation.type === "playlist") {
+        stopYouTubePlayback();
+        return;
+    }
+
+    if (confirmation.type !== "song") {
+        return;
+    }
+
+    if (playback.songIndex === confirmation.songIndex) {
+        stopYouTubePlayback();
+        return;
+    }
+
+    const queueIndexes = playback.queueIndexes
+        .filter((index) => index !== confirmation.songIndex)
+        .map((index) =>
+            index > confirmation.songIndex ? index - 1 : index
+        );
+    const songIndex = playback.songIndex > confirmation.songIndex
+        ? playback.songIndex - 1
+        : playback.songIndex;
+    const queuePosition = queueIndexes.indexOf(songIndex);
+
+    if (queuePosition < 0) {
+        throw new Error(
+            "No se pudo sincronizar la cola después de quitar la canción."
+        );
+    }
+
+    const wasUpdated = setYouTubePlayback({
+        ...playback,
+        songIndex,
+        queueIndexes,
+        queuePosition
+    });
+
+    if (!wasUpdated) {
+        throw new Error(
+            "No se pudo actualizar la reproducción después de quitar la canción."
+        );
+    }
+}
+
 // HU-09: muestra el estado disponible/no disponible sin afectar otras canciones.
 function setPreviewUnavailable(playlistId, songIndex) {
     stopPreview();
@@ -1118,11 +1174,7 @@ appRoot.addEventListener("click", (event) => {
 
         if (wasRemoved) {
             syncPreviewAfterRemoval(confirmation);
-            if (
-                confirmation?.playlistId === state.youtubePlayback.playlistId
-            ) {
-                stopYouTubePlayback();
-            }
+            syncYouTubeAfterRemoval(confirmation);
             persistCurrentData();
         }
 
