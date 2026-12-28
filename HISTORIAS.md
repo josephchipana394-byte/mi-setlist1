@@ -252,3 +252,163 @@ Como usuario, quiero alternar entre un modo claro y un modo oscuro, para usar la
 - Al pulsarlo, toda la aplicación cambia a la vez (fondo, textos, tarjetas de playlists, formularios, avisos y ventana de confirmación), con colores que se leen bien en ambos modos.
 - El cambio se ve fluido, con una transición suave y sin destellos.
 - Al recargar la página, la aplicación conserva el modo que elegí.
+
+## HU-11: Reproducción completa de canciones mediante YouTube
+
+        Como usuario de Mi Setlist,
+
+        quiero reproducir las canciones completas de mis playlists utilizando YouTube como fuente de reproducción, relacionando la información musical obtenida desde la API de iTunes,
+
+        para escuchar mi playlist de forma continua sin limitarme a las vistas previas de audio de iTunes.
+
+        Descripción funcional
+
+        La aplicación deberá utilizar los metadatos musicales obtenidos desde iTunes para buscar canciones equivalentes en YouTube.
+
+        La búsqueda deberá considerar principalmente:
+
+        Nombre de la canción (trackName).
+
+        Nombre del artista (artistName).
+
+        Nombre del álbum (collectionName), cuando esté disponible.
+
+        Una vez identificado un resultado adecuado, la aplicación deberá permitir reproducirlo mediante el reproductor oficial integrado de YouTube.
+
+        Criterios de aceptación
+
+        - CA-01. Búsqueda de canciones en YouTube
+
+        Al solicitar la reproducción de una canción, el sistema deberá utilizar su título y artista para buscar coincidencias en YouTube.
+
+        Deberá priorizar los resultados que coincidan con ambos datos.
+
+        Deberá evitar reproducir automáticamente resultados que no correspondan claramente a la canción solicitada.
+
+        - CA-02. Reproducción musical
+
+        La aplicación deberá permitir reproducir el contenido disponible en YouTube mediante un reproductor integrado.
+
+        La reproducción no deberá depender del campo previewUrl de iTunes.
+
+        Se deberá respetar la disponibilidad y las restricciones de reproducción del contenido de YouTube.
+
+        - CA-03. Reproducción continua
+
+        Al finalizar una canción, el sistema deberá iniciar automáticamente la siguiente canción de la playlist.
+
+        La secuencia deberá respetar el orden actual de las canciones.
+
+        Al finalizar la última canción, la reproducción deberá detenerse, salvo que posteriormente se implemente un modo de repetición.
+
+        - CA-04. Canciones no disponibles
+
+        Si no se encuentra una coincidencia adecuada, se deberá informar al usuario.
+
+        El usuario deberá poder continuar con la siguiente canción.
+
+        Si el video no permite reproducción integrada, deberá mostrarse una alternativa para continuar.
+
+        - CA-05. Control de reproducción
+
+        El usuario deberá poder pausar y reanudar una canción.
+
+        Deberá poder pasar a la canción anterior o siguiente.
+
+        La reproducción deberá detenerse correctamente al cambiar de playlist o seleccionar otra canción.
+
+
+## HU-12: Implementación de un reproductor central persistente
+
+Como usuario de Mi Setlist,
+
+quiero disponer de un reproductor musical centralizado, ubicado en la parte inferior o superior de la aplicación,
+
+para controlar la reproducción de las canciones de mi playlist sin tener que regresar a la canción que inicié.
+
+Descripción funcional
+
+La aplicación deberá incorporar un reproductor central que permanezca visible durante la navegación por sus diferentes secciones.
+
+Se propone ubicarlo en la parte inferior de la pantalla (tipo reproductor de Spotify), permitiendo acceder a los controles musicales de manera permanente.
+
+Criterios de aceptación
+
+- CA-01. Visualización del reproductor
+
+El reproductor deberá permanecer visible en la parte inferior de la aplicación.
+
+Su diseño deberá adaptarse a pantallas de escritorio, tabletas y dispositivos móviles.
+
+Deberá mostrar la carátula, título y artista de la canción actual.
+
+- CA-02. Controles musicales
+El reproductor deberá contar con:
+
+Botón de reproducir y pausar.
+
+Botón de canción anterior.
+
+Botón de canción siguiente.
+
+Barra de progreso de reproducción.
+
+Indicador de tiempo transcurrido y duración total.
+
+Control de volumen, siempre que sea compatible con el reproductor integrado.
+
+- CA-03. Sincronización
+
+El reproductor central deberá reflejar la canción que se está reproduciendo.
+
+Los controles deberán mantenerse sincronizados con el reproductor de YouTube.
+
+El cambio de canción deberá actualizar el título, artista y carátula.
+
+- CA-04. Continuidad de reproducción
+
+La reproducción deberá continuar cuando el usuario cambie de sección o visualización dentro de la aplicación.
+
+La navegación por las playlists no deberá reiniciar innecesariamente la canción actual.
+
+Los controles deberán actuar sobre la cola de reproducción de la playlist activa.
+
+- CA-05. Estados del reproductor
+
+Deberá mostrar un estado cuando no exista ninguna canción reproduciéndose.
+
+Deberá informar cuando una canción no esté disponible.
+
+Deberá actualizar los controles cuando la reproducción finalice o se produzca un error.
+
+- CA-06. Experiencia de usuario
+
+El reproductor deberá mantener una apariencia coherente con el diseño actual de Mi Setlist.
+
+Deberá evitar ocultar información o controles importantes de la aplicación.
+
+Deberá funcionar correctamente en los diferentes tamaños de pantalla.
+
+Dependencia entre historias
+
+La HU-11 deberá implementarse primero, porque proporciona el mecanismo de búsqueda y reproducción musical.
+
+La HU-12 utilizará ese mecanismo para ofrecer una interfaz centralizada de control.
+
+Definición de terminado (Definition of Done)
+
+Ambas historias deberán estar implementadas en el repositorio.
+
+La búsqueda y reproducción deberán funcionar con canciones reales.
+
+Se deberán validar canciones disponibles y no disponibles en YouTube.
+
+La reproducción continua deberá respetar el orden de la playlist.
+
+El reproductor central deberá permanecer sincronizado.
+
+Se deberán realizar pruebas en escritorio y dispositivos móviles.
+
+Se deberá actualizar el README.md con las nuevas funcionalidades.
+
+Se deberán registrar los prompts y decisiones técnicas en PROMPTS.md.

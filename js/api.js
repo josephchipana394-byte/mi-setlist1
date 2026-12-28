@@ -24,6 +24,9 @@ function normalizeSong(track) {
         artistName: typeof track.artistName === "string"
             ? track.artistName
             : "Artista desconocido",
+        collectionName: typeof track.collectionName === "string"
+            ? track.collectionName
+            : null,
         artworkUrl100: typeof track.artworkUrl100 === "string"
             ? track.artworkUrl100
             : null,

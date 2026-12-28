@@ -17,6 +17,7 @@ export let state = {
     feedbackType: "",
     selectedPlaylistId: null,
     confirmation: null,
+    addSongDialog: null,
     storageWarning: "",
     previewPlayback: {
         playlistId: null,
@@ -25,6 +26,20 @@ export let state = {
         error: "",
         currentTime: 0,
         duration: 0
+    },
+    youtubePlayback: {
+        playlistId: null,
+        songIndex: null,
+        queueIndexes: [],
+        queuePosition: -1,
+        videoId: null,
+        status: "idle",
+        candidates: [],
+        error: "",
+        currentTime: 0,
+        duration: 0,
+        volume: 100,
+        volumeSupported: false
     },
     search: {
         status: "idle",
@@ -152,6 +167,118 @@ export function updatePreviewProgress(currentTime, duration) {
         }
     };
 
+    return true;
+}
+
+// HU-11: actualiza la reproducción de YouTube sin persistir el estado temporal.
+export function setYouTubePlayback(playback) {
+    const validStatuses = [
+        "idle",
+        "searching",
+        "selecting",
+        "loading",
+        "playing",
+        "paused",
+        "buffering",
+        "ended",
+        "unavailable"
+    ];
+
+    if (!playback || !validStatuses.includes(playback.status)) {
+        return false;
+    }
+
+    if (playback.status === "idle") {
+        state = {
+            ...state,
+            youtubePlayback: {
+                playlistId: null,
+                songIndex: null,
+                queueIndexes: [],
+                queuePosition: -1,
+                videoId: null,
+                status: "idle",
+                candidates: [],
+                error: "",
+                currentTime: 0,
+                duration: 0,
+                volume: state.youtubePlayback.volume ?? 100,
+                volumeSupported: state.youtubePlayback.volumeSupported ?? false
+            }
+        };
+        return true;
+    }
+
+    const playlist = state.playlists.find(
+        (item) => item.id === playback.playlistId
+    );
+
+    if (
+        !playlist
+        || !Number.isInteger(playback.songIndex)
+        || playback.songIndex < 0
+        || playback.songIndex >= playlist.songs.length
+    ) {
+        return false;
+    }
+
+    const queueIndexes = playback.queueIndexes
+        ?? state.youtubePlayback.queueIndexes;
+    const queuePosition = playback.queuePosition
+        ?? state.youtubePlayback.queuePosition;
+    const isSameTrack = state.youtubePlayback.playlistId === playback.playlistId
+        && state.youtubePlayback.songIndex === playback.songIndex;
+    const currentTime = playback.currentTime
+        ?? (isSameTrack ? state.youtubePlayback.currentTime : 0);
+    const duration = playback.duration
+        ?? (isSameTrack ? state.youtubePlayback.duration : 0);
+    const volume = playback.volume ?? state.youtubePlayback.volume ?? 100;
+    const volumeSupported = playback.volumeSupported
+        ?? state.youtubePlayback.volumeSupported
+        ?? false;
+
+    if (
+        !Array.isArray(queueIndexes)
+        || queueIndexes.some(
+            (index) => !Number.isInteger(index)
+                || index < 0
+                || index >= playlist.songs.length
+        )
+        || (
+            queueIndexes.length > 0
+            && (
+                !Number.isInteger(queuePosition)
+                || queuePosition < 0
+                || queuePosition >= queueIndexes.length
+            )
+        )
+        || !Number.isFinite(currentTime)
+        || currentTime < 0
+        || !Number.isFinite(duration)
+        || duration < 0
+        || !Number.isFinite(volume)
+        || volume < 0
+        || volume > 100
+        || typeof volumeSupported !== "boolean"
+    ) {
+        return false;
+    }
+
+    state = {
+        ...state,
+        youtubePlayback: {
+            ...state.youtubePlayback,
+            ...playback,
+            queueIndexes,
+            queuePosition,
+            currentTime: duration > 0
+                ? Math.min(currentTime, duration)
+                : currentTime,
+            duration,
+            volume,
+            volumeSupported
+        }
+    };
     return true;
 }
 
@@ -294,6 +421,174 @@ export function addSongToPlaylist(playlistId, song) {
     };
 
     return "added";
+}
+
+// HU-03: abre el selector temporal de destinos para una canción de búsqueda.
+export function openAddSongDialog(song, songIndex) {
+    if (!song || !Number.isInteger(songIndex) || songIndex < 0) {
+        state = {
+            ...state,
+            feedback: "No se pudo identificar la canción que quieres agregar.",
+            feedbackType: "error"
+        };
+        return false;
+    }
+
+    state = {
+        ...state,
+        addSongDialog: {
+            song,
+            songIndex,
+            selectedPlaylistIds: [],
+            newPlaylistName: ""
+        },
+        feedback: "",
+        feedbackType: ""
+    };
+    return true;
+}
+
+// HU-03: alterna una playlist válida en la selección múltiple del diálogo.
+export function toggleAddSongPlaylist(playlistId) {
+    if (!state.addSongDialog) {
+        return false;
+    }
+
+    const playlistExists = state.playlists.some(
+        (playlist) => playlist.id === playlistId
+    );
+
+    if (!playlistExists) {
+        return false;
+    }
+
+    const selectedIds = new Set(
+        state.addSongDialog.selectedPlaylistIds
+    );
+
+    if (selectedIds.has(playlistId)) {
+        selectedIds.delete(playlistId);
+    } else {
+        selectedIds.add(playlistId);
+    }
+
+    state = {
+        ...state,
+        addSongDialog: {
+            ...state.addSongDialog,
+            selectedPlaylistIds: [...selectedIds]
+        },
+        feedback: "",
+        feedbackType: ""
+    };
+    return true;
+}
+
+// HU-02/HU-03: crea una playlist desde el diálogo y la selecciona como destino.
+export function createPlaylistFromAddSongDialog(name) {
+    if (!state.addSongDialog) {
+        return false;
+    }
+
+    const previousPlaylistCount = state.playlists.length;
+
+    if (!createPlaylist(name)) {
+        state = {
+            ...state,
+            addSongDialog: {
+                ...state.addSongDialog,
+                newPlaylistName: name
+            }
+        };
+        return false;
+    }
+
+    const createdPlaylist = state.playlists[previousPlaylistCount];
+
+    state = {
+        ...state,
+        addSongDialog: {
+            ...state.addSongDialog,
+            selectedPlaylistIds: [
+                ...state.addSongDialog.selectedPlaylistIds,
+                createdPlaylist.id
+            ],
+            newPlaylistName: ""
+        }
+    };
+    return true;
+}
+
+// HU-03: agrega una canción a todos los destinos elegidos, sin duplicarla.
+export function addSongToPlaylists(playlistIds, song) {
+    const selectedIds = new Set(playlistIds);
+
+    if (selectedIds.size === 0) {
+        state = {
+            ...state,
+            feedback: "Selecciona al menos una playlist.",
+            feedbackType: "error"
+        };
+        return { addedCount: 0, duplicateCount: 0 };
+    }
+
+    const selectedPlaylists = state.playlists.filter(
+        (playlist) => selectedIds.has(playlist.id)
+    );
+
+    if (selectedPlaylists.length !== selectedIds.size) {
+        state = {
+            ...state,
+            feedback: "Una playlist seleccionada ya no está disponible.",
+            feedbackType: "error"
+        };
+        return { addedCount: 0, duplicateCount: 0 };
+    }
+
+    let addedCount = 0;
+    let duplicateCount = 0;
+    const addedAt = new Date();
+
+    const playlists = state.playlists.map((playlist) => {
+        if (!selectedIds.has(playlist.id)) {
+            return playlist;
+        }
+
+        if (playlist.songs.some((savedSong) => isSameSong(savedSong, song))) {
+            duplicateCount += 1;
+            return playlist;
+        }
+
+        addedCount += 1;
+        return {
+            ...playlist,
+            songs: [...playlist.songs, { ...song, addedAt }]
+        };
+    });
+
+    const playlistWord = addedCount === 1 ? "playlist" : "playlists";
+    const duplicateMessage = duplicateCount > 0
+        ? ` Ya estaba en ${duplicateCount} de las seleccionadas.`
+        : "";
+
+    state = {
+        ...state,
+        playlists,
+        feedback: addedCount > 0
+            ? `"${song.trackName}" se agregó a ${addedCount} ${playlistWord}.${duplicateMessage}`
+            : `"${song.trackName}" ya estaba en las playlists seleccionadas.`,
+        feedbackType: addedCount > 0 ? "success" : "info"
+    };
+
+    return { addedCount, duplicateCount };
+}
+
+// HU-03: cierra el diálogo y descarta su selección temporal.
+export function closeAddSongDialog() {
+    state = {
+        ...state,
+        addSongDialog: null
+    };
 }
 
 // HU-04: selecciona la playlist cuyo contenido se debe mostrar.

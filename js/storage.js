@@ -26,6 +26,10 @@ function isValidSong(song) {
         && (song.trackId === null || Number.isInteger(song.trackId))
         && typeof song.trackName === "string"
         && typeof song.artistName === "string"
+        && (
+            song.collectionName === undefined
+            || isNullableString(song.collectionName)
+        )
         && isNullableString(song.artworkUrl100)
         && (song.previewUrl === undefined || isNullableString(song.previewUrl))
         && (
@@ -101,6 +105,7 @@ export function loadAppData() {
 
     if (serializedData === null) {
         return emptyLoadResult();
+        
     }
 
     let data;

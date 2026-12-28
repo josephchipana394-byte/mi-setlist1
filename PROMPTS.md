@@ -253,6 +253,10 @@ Como usuario, quiero alternar entre un modo claro y un modo oscuro, para usar la
 - El cambio se ve fluido, con una transición suave y sin destellos.
 - Al recargar la página, la aplicación conserva el modo que elegí.
 
+## prompt 16
+
+Continuamos con HU-12: implementar un reproductor central persistente, adaptable a escritorio y móvil, con carátula y datos de la canción, reproducción/pausa, anterior/siguiente, progreso, tiempos y volumen cuando YouTube lo permita. La navegación a otra playlist debe conservar la reproducción y la cola de la playlist de origen; iniciar otra canción debe crear una nueva cola. La implementación debe respetar la reproducción integrada oficial de YouTube y mantener visible su reproductor.
+
 
 
 
