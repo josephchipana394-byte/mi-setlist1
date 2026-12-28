@@ -945,13 +945,16 @@ body.has-youtube-player {
 .youtube-player-dock {
     position: fixed;
     z-index: 50;
-    inset: auto 0 0;
+    inset: auto auto 1rem 50%;
+    width: min(calc(100% - 2.5rem), 72rem);
+    transform: translateX(-50%);
     max-height: min(75vh, 36rem);
     overflow-y: auto;
     padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--border);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
     background: var(--surface);
-    box-shadow: 0 -0.75rem 2rem rgb(23 32 51 / 18%);
+    box-shadow: var(--shadow);
 }
 
 .youtube-dock-inner {
@@ -1260,6 +1263,7 @@ body.has-youtube-player {
     }
 
     .youtube-player-dock {
+        width: min(calc(100% - 2.5rem), 46rem);
         padding-inline: 0.75rem;
     }
 
@@ -1314,6 +1318,7 @@ body.has-youtube-player {
     }
 
     .youtube-player-dock {
+        width: calc(100% - 1.4rem);
         padding: 0.5rem 0.6rem calc(0.5rem + env(safe-area-inset-bottom));
     }
 
